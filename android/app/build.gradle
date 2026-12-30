@@ -63,14 +63,14 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.leanbitlab.ltvL"
+        applicationId "ru.panorama.tvhome"
         compileSdk 35
         minSdk 21
         targetSdk 35
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
         ndk {
-            abiFilters 'armeabi-v7a', 'arm64-v8a'
+            abiFilters 'armeabi-v7a'
         }
     }
 
@@ -91,7 +91,7 @@ android {
             applicationIdSuffix '.debug'
             signingConfig signingConfigs.debug
             ndk {
-                abiFilters 'armeabi-v7a', 'arm64-v8a'
+                abiFilters 'armeabi-v7a'
             }
         }
         release {
@@ -100,9 +100,12 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
             if (hasKeystore) {
                 signingConfig signingConfigs.release
+            } else {
+                // Keep local release APKs installable when no production keystore is configured.
+                signingConfig signingConfigs.debug
             }
             ndk {
-                abiFilters 'armeabi-v7a', 'arm64-v8a'
+                abiFilters 'armeabi-v7a'
             }
         }
     }
@@ -112,7 +115,7 @@ android {
             // https://stackoverflow.com/a/39950584/21037183
             enable gradle.startParameter.taskNames.any { it.contains("assembleRelease") } && System.getenv("UNIVERSAL_ONLY") != "true"
             reset()
-            include "armeabi-v7a", "arm64-v8a"
+            include "armeabi-v7a"
             universalApk true
         }
     }
@@ -129,9 +132,9 @@ android {
             output.versionCodeOverride = variant.versionCode
             def abi = output.getFilter(com.android.build.OutputFile.ABI)
             if (abi != null) {
-                outputFileName = "LTvLauncher-${abi}-${variant.buildType.name}.apk"
+                outputFileName = "PanoramaTV-${abi}-${variant.buildType.name}.apk"
             } else {
-                outputFileName = "LTvLauncher-universal-${variant.buildType.name}.apk"
+                outputFileName = "PanoramaTV-universal-${variant.buildType.name}.apk"
             }
         }
     }

@@ -21,7 +21,6 @@ import 'dart:ui';
 
 import 'package:flauncher/database.dart';
 import 'package:flauncher/flauncher_channel.dart';
-import 'package:flauncher/whats_new.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/launcher_state.dart';
 import 'package:flauncher/providers/network_service.dart';
@@ -37,11 +36,11 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
-import 'flauncher_app.dart';
+import 'panorama_home.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  initializeDateFormatting();
+  await initializeDateFormatting();
 
   // Configure LRU Image Cache bounds to preserve RAM on Android TV devices
   PaintingBinding.instance.imageCache.maximumSizeBytes = 35 * 1024 * 1024; // 35MB max RAM
@@ -99,7 +98,6 @@ Future<void> main() async {
   };
 
   final sharedPreferences = await SharedPreferences.getInstance();
-  final whatsNew = await pendingWhatsNew(sharedPreferences);
   final fLauncherChannel = FLauncherChannel();
   final fLauncherDatabase = FLauncherDatabase(connect());
 
@@ -129,7 +127,12 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => WatchNextService(fLauncherChannel)),
         ChangeNotifierProvider(create: (_) => WeatherService(fLauncherChannel)),
       ],
-      child: FLauncherApp(whatsNew: whatsNew)
+      child: MaterialApp(
+        title: 'Panorama TV',
+        theme: ThemeData.dark(useMaterial3: true),
+        debugShowCheckedModeBanner: false,
+        home: PanoramaHome(sharedPreferences),
+      )
     )
   );
 }

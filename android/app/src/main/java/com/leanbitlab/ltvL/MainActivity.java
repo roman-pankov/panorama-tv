@@ -144,9 +144,20 @@ public class MainActivity extends FlutterActivity {
         super.cleanUpFlutterEngine(flutterEngine);
     }
 
+    private MethodChannel homeChannel;
+
+    @Override
+    protected void onNewIntent(@NonNull Intent intent) {
+        super.onNewIntent(intent);
+        if (intent.getBooleanExtra("home", false) && homeChannel != null) {
+            homeChannel.invokeMethod("home", null);
+        }
+    }
+
     @Override
     public void configureFlutterEngine(@NonNull FlutterEngine flutterEngine) {
         super.configureFlutterEngine(flutterEngine);
+        homeChannel = new MethodChannel(flutterEngine.getDartExecutor().getBinaryMessenger(), "panorama/home");
 
         BinaryMessenger messenger = flutterEngine.getDartExecutor().getBinaryMessenger();
 
@@ -1279,9 +1290,6 @@ public class MainActivity extends FlutterActivity {
                 return Long.compare(idB, idA);
             });
 
-            if (list.size() > 20) {
-                list = new ArrayList<>(list.subList(0, 20));
-            }
         } catch (Exception e) {
             e.printStackTrace();
         }
